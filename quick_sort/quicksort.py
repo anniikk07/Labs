@@ -12,22 +12,18 @@ def quick_sort(arr, l, r):
     quick_sort(arr, i+2, r)    # правая часть
     return arr
 
-# интерфейс программы для взаимодействия с пользователем
+# простой интерфейс для реализации этого кода пользователем
 def interface():
-    print('Эта программа использует быструю сортировку (quick sort)')
+    print('Этот код будет демонстрировать работу быстрой сортировки')
     while True:
         try:
-            arr = list(map(int, input('Введите числа через пробел: ').split()))
-            l = 0
-            r = len(arr) - 1
+            arr = list(map(int, input('Заполните массив: ').split()))
+            if len(arr) == 0:
+                raise ValueError('Ввод пуст!')
         except ValueError as e:
-            print(f'Возникла ошибка: {e}. Повторите ввод.')
-            continue
-        if not arr:
-            print('Ввод пустой. Введите снова:')
-            continue
+            print(f'Возникла ошибка: {e} Повторите ввод!')
         else:
-            print(f'Готово! Ваш отсортированный массив: {quick_sort(arr, l, r)}')
+            print('Отсортированный массив:', quick_sort(arr, 0, len(arr) - 1))
             break
 
 if __name__ == '__main__':

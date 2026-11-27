@@ -1,149 +1,138 @@
 import numpy as np
 
-
 class Deque:
 
-    def __init__(self, size: int) -> None:
-        if size <= 0:
-            raise ValueError("Размер должен быть положительным")
-        self.size = size
-        self.data = np.zeros(size, dtype=np.int32)
+    def __init__(self, arr):
+        if len(arr) == 0:
+            raise ValueError('Ввод пуст!')
+        self.size = len(arr)
+        self.capacity = max(self.size*2, 1)
+        self.my_arr = np.zeros(self.capacity, dtype=np.int32)
         self.head = 0
-        self.tail = 0
-        self.count = 0
+        for i in range(self.size):
+            self.check_value(arr[i])
+            self.my_arr[i] = arr[i]
+        self.tail = self.size % self.capacity  # позиция следующего свободного места
 
-    def FillTheDeque(self, numbers: list[int]) -> None:
-        n = min(len(numbers), self.size)
-        self.data[:n] = numbers[:n]
+    def check_value(self, a):
+        if not isinstance(a, (int, np.integer)) or isinstance(a, bool):
+            raise TypeError(f'Число не целое! Полученный ввод: {a}')
+
+    def check_index(self, index):
+        self.check_value(index)
+        if 0 > index or index >= self.size:
+            raise IndexError(f'Индекс вне диапазона: [0, {self.size-1}]')
+
+    def check_empty(self):
+        if self.size == 0:
+            raise IndexError('Дек пуст, удалять нечего')
+
+    def resize(self):
+        new_capacity = self.capacity * 2
+        new_arr = np.zeros(new_capacity, dtype=np.int32)
+        for i in range(self.size):
+            new_arr[i] = self.my_arr[(self.head + i) % self.capacity]
+        self.my_arr = new_arr
+        self.capacity = new_capacity
         self.head = 0
-        self.tail = n % self.size
-        self.count = n
+        self.tail = self.size
 
-    def AddToHead(self, x: int) -> None:
-        if self.count == self.size:
-            raise OverflowError("Дек заполнен")
-        self.head = (self.head - 1) % self.size
-        self.data[self.head] = x
-        self.count += 1
+    def add_to_head(self, a):
+        self.check_value(a)
+        if self.size == self.capacity:  # место закончилось
+            self.resize()
+        self.head = (self.head - 1) % self.capacity
+        self.my_arr[self.head] = a
+        self.size += 1
 
-    def AddToTail(self, x: int) -> None:
-        if self.count == self.size:
-            raise OverflowError("Дек заполнен")
-        self.data[self.tail] = x
-        self.tail = (self.tail + 1) % self.size
-        self.count += 1
+    def add_to_tail(self, a):
+        self.check_value(a)
+        if self.size == self.capacity:  # место закончилось
+            self.resize()
+        self.my_arr[self.tail] = a
+        self.tail = (self.tail + 1) % self.capacity
+        self.size += 1
 
-    def DeleteFromHead(self) -> int:
-        if self.count == 0:
-            raise IndexError("Дек пуст")
-        x = self.data[self.head]
-        self.head = (self.head + 1) % self.size
-        self.count -= 1
-        return int(x)
+    def remove_from_head(self):
+        self.check_empty()
+        ans = int(self.my_arr[self.head])
+        self.my_arr[self.head] = 0
+        self.head = (self.head + 1) % self.capacity
+        self.size -= 1
+        return ans
 
-    def DeleteFromTail(self) -> int:
-        if self.count == 0:
-            raise IndexError("Дек пуст")
-        self.tail = (self.tail - 1) % self.size
-        x = self.data[self.tail]
-        self.count -= 1
-        return int(x)
+    def remove_from_tail(self):
+        self.check_empty()
+        self.tail = (self.tail - 1) % self.capacity
+        ans = int(self.my_arr[self.tail])
+        self.my_arr[self.tail] = 0
+        self.size -= 1
+        return ans
 
-    def GetByIndex(self, index: int) -> int:
-        if index < 0 or index >= self.count:
-            raise IndexError("Индекс вне диапазона")
-        real_index = (self.head + index) % self.size
-        return int(self.data[real_index])
+    def find_by_index(self, index):
+        self.check_index(index)
+        ans = int(self.my_arr[(self.head + index) % self.capacity])
+        return ans
 
-    def Show(self) -> list[int]:
-        return [int(self.data[(self.head + i) % self.size]) for i in range(self.count)]
+    def show(self):
+        return [int(self.my_arr[(self.head + i) % self.capacity]) for i in range(self.size)]
 
+    def __eq__(self, other):
+        return self.show() == list(other)
 
-def read_int(prompt: str) -> int:
+# простой интерфейс для реализации этого кода пользователем
+
+def create():
+    print('Этот код будет демонстрировать работу с деком')
     while True:
         try:
-            return int(input(prompt))
-        except ValueError:
-            print("Нужно ввести целое число! Попробуйте снова.")
-
-
-def read_deque() -> Deque:
-    size = read_int("Размер дека: ")
-    d = Deque(size)
-
-    print("Введите числа через пробел:")
-    while True:
-        try:
-            numbers = list(map(int, input().split()))
-            d.FillTheDeque(numbers)
-            return d
-        except ValueError:
-            print("Некорректный ввод, попробуйте снова.")
-
-def print_deque(d: Deque) -> None:
-    items = d.Show()
-    if not items:
-        print("Дек пуст")
-    else:
-        print("Дек: [" + ", ".join(map(str, items)) + "]")
-
-def interface(d: Deque) -> bool:
-    menu = (
-        "\n1. Добавить в начало    2. Добавить в конец\n"
-        "3. Удалить сначала      4. Удалить с конца\n"
-        "5. Найти по индексу     6. Показать дек\n"
-        "0. Выход"
-    )
-    print(menu)
-    choise = input("Выбор: ").strip()
-
-    try:
-        if choise == "0":
-            print("Выход.")
-            return False
-
-        elif choise == "1":
-            x = read_int("Число: ")
-            d.AddToHead(x)
-            print(f"Добавлено {x} в начало")
-
-        elif choise == "2":
-            x = read_int("Число: ")
-            d.AddToTail(x)
-            print(f"Добавлено {x} в конец")
-
-        elif choise == "3":
-            x = d.DeleteFromHead()
-            print(f"Удалён {x} из начала")
-
-        elif choise == "4":
-            x = d.DeleteFromTail()
-            print(f"Удалён {x} из конца")
-
-        elif choise == "5":
-            idx = read_int("Индекс: ")
-            value = d.GetByIndex(idx)
-            print(f"Элемент [{idx}] = {value}")
-
-        elif choise == "6":
-            print_deque(d)
-
+            your_deque = Deque(list(map(int, input('Заполните дек: ').split())))
+        except ValueError as e:
+            print(f'Возникла ошибка: {e} Повторите ввод!')
         else:
-            print("Неверная команда!")
+            return your_deque
 
-    except (OverflowError, IndexError) as e:
-        print(f"Ошибка: {e}")
+def interface(your_deque):
+    print('\n_______________________________________________________________')
+    print('1. Добавить число в начало       2. Добавить число в конец')
+    print('3. Удалить число из начала       4. Удалить число из конца')
+    print('5. Найти число по индексу        6. Показать дек')
+    print('0. Выйти из программы')
+    choise = int(input('Выберите действие: '))
 
-    return True
+    if choise == 1:
+        a = int(input('Введите добавляемое число: '))
+        your_deque.add_to_head(a)
+        print('Полученный дек:', your_deque.show())
+    elif choise == 2:
+        a = int(input('Введите добавляемое число: '))
+        your_deque.add_to_tail(a)
+        print('Полученный дек:', your_deque.show())
+    elif choise == 3:
+        ans = your_deque.remove_from_head()
+        print('Удалённое число:', ans)
+        print('Полученный дек:', your_deque.show())
+    elif choise == 4:
+        ans = your_deque.remove_from_tail()
+        print('Удалённое число:', ans)
+        print('Полученный дек:', your_deque.show())
+    elif choise == 5:
+        index = int(input('Введите индекс: '))
+        ans = your_deque.find_by_index(index)
+        print('Найденное число:', ans)
+    elif choise == 6:
+        print('Текущий дек:', your_deque.show())
+    elif choise == 0:
+        print('Выход из программы.')
+        exit()
+    else:
+        print('Неверный пункт меню.')
 
 
-def main():
-    d = read_deque()
-
+if __name__ == '__main__':
+    deque = create()
     while True:
-        if not interface(d):
-            break
-
-
-if __name__ == "__main__":
-    main()
+        try:
+            interface(deque)
+        except (TypeError, ValueError, IndexError) as e:
+            print('Возникла ошибка:', e)

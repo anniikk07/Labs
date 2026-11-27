@@ -1,4 +1,3 @@
-
 class Node:
     def __init__(self, value):
         self.value = value
@@ -6,19 +5,27 @@ class Node:
         self.prev = None
 
 class List:
-    def __init__(self):
+    def __init__(self, arr):
+        if len(arr) == 0:
+            raise ValueError('Ввод пуст!')
         self.head = None
         self.tail = None
         self.size = 0
+        for a in arr:
+            self.add_to_tail(a)
 
-    def check_value(self, value):
-        if type(value) is not int:
-            raise ValueError('Это не целое число!')
+    def check_value(self, a):
+        if not isinstance(a, int) or isinstance(a, bool):
+            raise TypeError(f'Число не целое! Полученный ввод: {a}')
 
     def check_index(self, index):
         self.check_value(index)
         if 0 > index or index >= self.size:
-            raise IndexError(f'Индекс вне диапазона! ')
+            raise IndexError(f'Индекс вне диапазона: [0, {self.size-1}]')
+
+    def check_empty(self):
+        if self.size == 0:
+            raise IndexError('Список пуст, удалять нечего')
 
     def add_to_head(self, value):
         self.check_value(value)
@@ -38,9 +45,6 @@ class List:
             self.add_to_head(value)
             return
         self.check_index(index)
-        if index == self.size:
-            self.add_to_tail(value)
-            return
         new_node = Node(value)
         n = self.head
         for i in range(index):
@@ -64,11 +68,8 @@ class List:
         self.size += 1
 
     def remove_from_head(self):
-        if self.head is None:
-            print ('Список пуст!')
-            return
+        self.check_empty()
         if self.head == self.tail:
-            print('В списке был только один элемент!')
             self.head = None
             self.tail = None
         else:
@@ -77,40 +78,25 @@ class List:
         self.size -= 1
 
     def remove_by_index(self, index):
-        if self.head is None:
-            print ('Список пуст!')
-            return
-        if self.head == self.tail:
-            self.check_index(index)
-            print('В списке был только один элемент!')
-            self.head = None
-            self.tail = None
-            self.size = 0
+        self.check_empty()
+        self.check_index(index)
+        if index == 0:
+            self.remove_from_head()
+        elif index == self.size - 1:
+            self.remove_from_tail()
         else:
-            self.check_index(index)
-            if index == 0:
-                self.remove_from_head()
-            elif index == self.size-1:
-                self.remove_from_tail()
-            else:
-                n = self.head
-                for i in range(index):
-                    n = n.next
-                n.prev.next = n.next
-                n.next.prev = n.prev
-                n.prev = None
-                n.next = None
-                self.size -= 1
-
-
-
+            n = self.head
+            for i in range(index):
+                n = n.next
+            n.prev.next = n.next
+            n.next.prev = n.prev
+            n.prev = None
+            n.next = None
+            self.size -= 1
 
     def remove_from_tail(self):
-        if self.tail is None:
-            print('Список пуст!')
-            return
+        self.check_empty()
         if self.head == self.tail:
-            print('В списке был только один элемент!')
             self.head = None
             self.tail = None
         else:
@@ -132,7 +118,7 @@ class List:
         n = self.head
         for i in range(index):
             n = n.next
-        return n
+        return n.value
 
     def __str__(self):
         if self.head is None:
@@ -144,19 +130,17 @@ class List:
             n = n.next
         return ' <-> '.join(nodes)
 
+# простой интерфейс для реализации этого кода пользователем
+
 def create():
     print('Этот код будет демонстрировать работу со связным списком')
-    your_list = List()
     while True:
         try:
-            raw = input('Заполните список: ').strip()
-            if raw:
-                for val in map(int, raw.split()):
-                    your_list.add_to_tail(val)
-            return your_list
+            your_list = List(list(map(int, input('Заполните список: ').split())))
         except ValueError as e:
             print(f'Возникла ошибка: {e} Повторите ввод!')
-
+        else:
+            return your_list
 
 def interface(your_list):
     print('\n_______________________________________________________________')
@@ -193,22 +177,14 @@ def interface(your_list):
     elif choise == 7:
         index = int(input('Введите индекс: '))
         ans = your_list.find_by_index(index)
-        print('Найденное число:', ans.data)
+        print('Найденное число:', ans)
     elif choise == 8:
         a = int(input('Введите искомое число: '))
-        n = your_list.head
-        idx = -1
-        current_idx = 0
-        while n is not None:
-            if n.data == a:
-                idx = current_idx
-                break
-            n = n.next
-            current_idx += 1
-        if idx == -1:
+        ans = your_list.find_by_value(a)
+        if ans is None:
             print('Такого числа в списке нет.')
         else:
-            print('Индекс искомого числа:', idx)
+            print('Индекс искомого числа:', ans)
     elif choise == 0:
         print('Выход из программы.')
         exit()
@@ -217,9 +193,9 @@ def interface(your_list):
 
 
 if __name__ == '__main__':
-    list = create()
+    my_list = create()
     while True:
         try:
-            interface(list)
+            interface(my_list)
         except (TypeError, ValueError, IndexError) as e:
             print('Возникла ошибка:', e)

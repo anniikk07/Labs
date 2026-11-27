@@ -6,21 +6,18 @@ def bubble_sort(arr):
                 arr[j], arr[j+1] = arr[j+1], arr[j]
     return arr
 
-# Интерфейс программы для взаимодействия с пользователем
+# простой интерфейс для реализации этого кода пользователем
 def interface():
-    print('Эта программа использует сортировку пузырьком (bubble sort)')
-    print('Введите числа через пробел:')
+    print('Этот код будет демонстрировать работу сортировки пузырьком')
     while True:
         try:
-            arr = list(map(int, input().split()))
+            arr = list(map(int, input('Заполните массив: ').split()))
+            if len(arr) == 0:
+                raise ValueError('Ввод пуст!')
         except ValueError as e:
-            print(f'Возникла ошибка: {e}. Повторите ввод.')
-            continue
-        if not arr:
-            print('Ввод пустой. Введите снова:')
-            continue
+            print(f'Возникла ошибка: {e} Повторите ввод!')
         else:
-            print(f'Готово! Ваш отсортированный массив: {bubble_sort(arr)}')
+            print('Отсортированный массив:', bubble_sort(arr))
             break
 
 if __name__ == '__main__':
